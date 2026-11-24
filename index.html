@@ -80,7 +80,7 @@
         <select id="rw-grade"><option value="all">Tất cả</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
       </label>
     </div>
-    <div class="small">Thưởng cho <b>top 10</b> mỗi bảng Lớp và Khối (Ải, Hầm ngục 1, Hầm ngục 2), chia 4 bậc: Hạng 1, Hạng 2, Hạng 3, Hạng 4–10. Mỗi ô nhập <b>Gold</b> (mặc định 100, tối đa 5000) và <b>Crystal</b> (mặc định 3/2/1/1, tối đa 50). Đồng điểm thì cùng hạng. Chỉ tính điểm &gt; 0.</div>
+    <div class="small">Thưởng cho <b>top 10</b> mỗi bảng Lớp (Ải, Hầm ngục 1, Hầm ngục 2), chia 4 bậc: Hạng 1, Hạng 2, Hạng 3, Hạng 4–10. Mỗi ô nhập <b>Gold</b> (mặc định 100, tối đa 5000) và <b>Crystal</b> (mặc định 3/2/1/1, tối đa 50). Đồng điểm thì cùng hạng. Chỉ tính điểm &gt; 0.</div>
     <div id="rw-grid"></div>
     <div class="row">
       <button id="rw-preview" type="button" class="alt">Xem trước</button>
@@ -88,6 +88,28 @@
     </div>
     <div id="rw-out"></div>
     <div class="warn">Phiếu đã tạo không sửa/xóa được từ trang này (chống chốt trùng). Học sinh thấy thông báo khi đăng nhập game và bấm Nhận để cộng Gold. Cần chốt trước khi tuần đó bị ghi đè lần thứ hai (điểm tuần trước được giữ khi học sinh chơi sang tuần mới, nhưng chỉ giữ MỘT tuần).</div>
+  </section>
+
+  <section class="card" id="sched-card" hidden>
+    <h2>Lịch Boss Raid</h2>
+    <div class="small">Đặt khối nào được đánh Boss Raid: <b>lịch tuần</b> (lặp lại mỗi tuần) và <b>ngày riêng</b> (ghi đè lịch tuần của đúng ngày đó; bỏ chọn hết khối = hôm đó nghỉ). Bấm <b>Lưu lịch</b> để áp dụng cho game. Chưa lưu lần nào thì game dùng lịch mặc định trong mã.</div>
+    <div id="sc-weekly"></div>
+    <h2 style="font-size:16px;margin-top:6px">Ngày riêng</h2>
+    <div class="row">
+      <label>Ngày (giờ VN)
+        <input id="sc-date" type="date">
+      </label>
+      <label>Khối được mở
+        <span id="sc-date-grades" style="display:flex;gap:10px;padding:8px 0"></span>
+      </label>
+      <button id="sc-add" type="button" class="alt" style="align-self:end">Thêm / sửa ngày</button>
+    </div>
+    <div id="sc-dates"></div>
+    <div class="row">
+      <button id="sc-load" type="button" class="alt">Tải lịch hiện tại</button>
+      <button id="sc-save" type="button">Lưu lịch</button>
+    </div>
+    <div class="warn">Giờ mở cửa (19:00–21:00 VN), thời lượng Boss… vẫn theo cấu hình game. Hiện Boss 1 bắt đầu ngay khi có 1 người vào (đã bỏ điều kiện 5 người). Khi lưu, các ngày riêng đã qua được tự xóa. Chi phí: tải lịch = 1 lượt đọc; lưu lịch = 1 lượt ghi; mỗi lượt học sinh bấm vào Raid = 1 lượt đọc (nhớ 5 phút); Rules chỉ đọc lịch khi TẠO Boss (≈ 1–2 lượt mỗi Boss).</div>
   </section>
 
   <section class="card" id="raid-card" hidden>
@@ -159,7 +181,7 @@ function showAdminUI(user) {
   const on = Boolean(user);
   $('#who').textContent = on ? 'Quản trị: ' + user.email : 'Chưa đăng nhập quản trị.';
   $('#btn-login').hidden = on; $('#btn-logout').hidden = !on;
-  $('#reward-card').hidden = !on; $('#raid-card').hidden = !on; $('#ranked-card').hidden = !on;
+  $('#reward-card').hidden = !on; $('#raid-card').hidden = !on; $('#sched-card').hidden = !on; $('#ranked-card').hidden = !on;
   showTokenUI();
 }
 function showTokenUI() {   // thẻ đổi mật khẩu chỉ hiện khi có token; nếu đã đăng nhập nhưng thiếu token thì hiện nút cấp quyền
@@ -239,7 +261,7 @@ $('#btn-reset').onclick = async () => {
 
 // ================= CHỐT THƯỞNG XẾP HẠNG TUẦN =================
 // Đọc leaderboards/<khối>/entries (điểm tuần hiện tại hoặc Prev* = tuần trước), tìm người đứng đầu từng bảng
-// (mỗi LỚP và mỗi KHỐI × 3 tab) rồi tạo phiếu rewards/<UID>/vouchers/<tuần>_<phạm vi>_<tab>. Quyền do firestore.rules (isAdmin) quyết định.
+// (mỗi LỚP × 3 tab) rồi tạo phiếu rewards/<UID>/vouchers/<tuần>_<phạm vi>_<tab>. Quyền do firestore.rules (isAdmin) quyết định.
 const db = firebase.firestore();
 const WEEK_MS = 604800000, MON_MS = 345600000;           // khớp Rank.weekStart() của game: thứ Hai 07:00 giờ VN
 const TABS = [
@@ -263,7 +285,7 @@ let plan = null;   // kết quả xem trước, dùng cho nút Chốt
 })();
 
 const TIERS = [{ id: 'top1', label: 'Hạng 1' }, { id: 'top2', label: 'Hạng 2' }, { id: 'top3', label: 'Hạng 3' }, { id: 'top4_10', label: 'Hạng 4–10' }];
-const SCOPES = [{ id: 'room', label: 'Lớp' }, { id: 'grade', label: 'Khối' }];   // bảng LỚP (chính) và bảng KHỐI (game đang tắt truy vấn nhưng admin vẫn chốt thưởng)
+const SCOPES = [{ id: 'room', label: 'Lớp' }];   // chỉ còn thưởng theo bảng LỚP (đã bỏ thưởng theo KHỐI)
 const tierOf = rank => rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : 'top4_10';
 const amount = (scope, tab, tier) => Math.max(0, Math.min(5000, parseInt($(`#g-${scope}-${tab}-${tier}`).value, 10) || 0));
 const crystals = (scope, tab, tier) => Math.max(0, Math.min(50, parseInt($(`#c-${scope}-${tab}-${tier}`).value, 10) || 0));
@@ -271,7 +293,7 @@ const hasReward = w => w.gold > 0 || w.crystals > 0;
 const rewardLabel = w => [w.gold ? `${w.gold} Gold` : '', w.crystals ? `${w.crystals} Crystal` : ''].filter(Boolean).join(' + ') || 'thưởng 0';
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };   // textContent: nickname do học sinh nhập, không chèn HTML
 
-(function buildGrid() {   // bảng nhập thưởng: mỗi dòng = (Lớp|Khối) × tab, mỗi cột = một bậc hạng; mỗi ô = Gold + Crystal
+(function buildGrid() {   // bảng nhập thưởng: mỗi dòng = Lớp × tab, mỗi cột = một bậc hạng; mỗi ô = Gold + Crystal
   const table = el('table'), head = el('tr');
   head.append(el('th', 'Bảng'));
   TIERS.forEach(t => head.append(el('th', `${t.label} (Gold · Crystal)`)));
@@ -318,8 +340,6 @@ async function buildPlan(ws, grades) {
         const winners = topTen(rows.filter(r => r.room === room), tab.id);
         if (winners.length) groups.push({ scope: 'room', tab, board: `Lớp ${room}`, winners });
       }
-      const winners = topTen(rows, tab.id);
-      if (winners.length) groups.push({ scope: 'grade', tab, board: `Khối ${g}`, winners });
     }
   }
   const all = [];
@@ -393,6 +413,78 @@ $('#rw-commit').onclick = async () => {
     log('Không tạo được phiếu: ' + e.message + '\nNếu báo thiếu quyền: phiếu đã tồn tại hoặc rules chưa Publish.', 'err');
     $('#rw-commit').disabled = false;
   } finally { $('#rw-preview').disabled = false; }
+};
+
+// ================= LỊCH BOSS RAID =================
+// Ghi/đọc tài liệu config/raidSchedule = { Weekly: {"2": ["7"], …, "8": ["9"]}, Dates: {"yyyymmdd": ["6","7"]}, UpdatedAt }.
+// Khóa Weekly: 2 = Thứ Hai … 7 = Thứ Bảy, 8 = Chủ nhật. Quyền ghi do firestore.rules (isAdmin) quyết định.
+const SC_DAYS = [[2, 'Thứ Hai'], [3, 'Thứ Ba'], [4, 'Thứ Tư'], [5, 'Thứ Năm'], [6, 'Thứ Sáu'], [7, 'Thứ Bảy'], [8, 'Chủ nhật']], SC_GRADES = ['6', '7', '8', '9'];
+const SC_DEFAULT = { 2: ['7'], 3: ['7'], 4: ['6', '8'], 5: ['7'], 6: ['6', '8'], 7: ['7'], 8: ['9'] };   // lịch mặc định cũ của game
+let sched = { Weekly: JSON.parse(JSON.stringify(SC_DEFAULT)), Dates: {} };
+const vnToday = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+const gradeBoxes = (checked, onChange) => {
+  const wrap = el('span'); wrap.style.cssText = 'display:flex;gap:10px';
+  SC_GRADES.forEach(g => {
+    const lb = document.createElement('label'); lb.style.cssText = 'display:flex;gap:4px;align-items:center;font-weight:400';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = g; cb.checked = checked.includes(g);
+    if (onChange) cb.onchange = () => onChange([...wrap.querySelectorAll('input:checked')].map(x => x.value));
+    lb.append(cb, document.createTextNode('Khối ' + g)); wrap.append(lb);
+  });
+  return wrap;
+};
+function renderSched() {
+  const table = el('table');
+  SC_DAYS.forEach(([k, name]) => {
+    const tr = el('tr'), td1 = el('td', name), td2 = el('td');
+    td2.append(gradeBoxes(sched.Weekly[k] || [], list => { sched.Weekly[k] = list; }));
+    tr.append(td1, td2); table.append(tr);
+  });
+  $('#sc-weekly').replaceChildren(table);
+  const keys = Object.keys(sched.Dates).sort(), box = el('table');
+  keys.forEach(k => {
+    const tr = el('tr'), del = el('button', 'Xóa'); del.type = 'button'; del.className = 'alt';
+    del.onclick = () => { delete sched.Dates[k]; renderSched(); };
+    const d = el('td'); d.append(del);
+    tr.append(el('td', `${k.slice(6)}/${k.slice(4, 6)}/${k.slice(0, 4)}`), el('td', sched.Dates[k].length ? 'Khối ' + sched.Dates[k].join(', ') : 'NGHỈ (không mở Raid)'), d);
+    box.append(tr);
+  });
+  $('#sc-dates').replaceChildren(keys.length ? box : el('div', 'Chưa có ngày riêng nào.', 'small'));
+}
+(function initSched() {
+  $('#sc-date').value = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  $('#sc-date-grades').replaceChildren(gradeBoxes([], null));
+  renderSched();
+})();
+$('#sc-add').onclick = () => {
+  const day = $('#sc-date').value.replace(/-/g, '');
+  if (!/^\d{8}$/.test(day)) { log('Hãy chọn ngày.', 'err'); return; }
+  if (day < vnToday()) { log('Ngày đã qua, không cần đặt lịch.', 'err'); return; }
+  if (Object.keys(sched.Dates).length >= 200 && !sched.Dates[day]) { log('Tối đa 200 ngày riêng.', 'err'); return; }
+  sched.Dates[day] = [...$('#sc-date-grades').querySelectorAll('input:checked')].map(x => x.value);
+  renderSched(); log('Đã thêm vào danh sách (chưa lưu). Bấm "Lưu lịch" để áp dụng.', 'ok');
+};
+$('#sc-load').onclick = async () => {
+  $('#sc-load').disabled = true; log('Đang đọc lịch…');
+  try {
+    const snap = await db.collection('config').doc('raidSchedule').get();
+    if (!snap.exists) { log('Chưa có lịch trên máy chủ — đang hiện lịch mặc định. Bấm "Lưu lịch" để áp dụng.', 'ok'); return; }
+    const d = snap.data(); sched = { Weekly: d.Weekly || {}, Dates: d.Dates || {} };
+    renderSched(); log('Đã tải lịch hiện tại.', 'ok');
+  } catch (e) { log('Không đọc được lịch: ' + e.message + '\nGợi ý: email đăng nhập phải nằm trong isAdmin() của firestore.rules và rules đã Publish.', 'err'); }
+  finally { $('#sc-load').disabled = false; }
+};
+$('#sc-save').onclick = async () => {
+  if (!confirm('Lưu lịch Boss Raid? Game sẽ dùng lịch này ngay (học sinh có thể mất tối đa 5 phút để thấy thay đổi).')) return;
+  const today = vnToday(), Weekly = {}, Dates = {}, dropped = [];
+  SC_DAYS.forEach(([k]) => { Weekly[String(k)] = (sched.Weekly[k] || []).filter(g => SC_GRADES.includes(g)); });
+  Object.keys(sched.Dates).forEach(k => { if (k < today) dropped.push(k); else Dates[k] = sched.Dates[k].filter(g => SC_GRADES.includes(g)); });
+  $('#sc-save').disabled = true; log('Đang lưu lịch…');
+  try {
+    await db.collection('config').doc('raidSchedule').set({ Weekly, Dates, UpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    sched = { Weekly, Dates }; renderSched();
+    log('Đã lưu lịch Boss Raid (1 lượt ghi).' + (dropped.length ? ` Đã xóa ${dropped.length} ngày riêng đã qua.` : ''), 'ok');
+  } catch (e) { log('Không lưu được lịch: ' + e.message + '\nGợi ý: email đăng nhập phải nằm trong isAdmin() của firestore.rules và rules đã Publish (có phần match /config).', 'err'); }
+  finally { $('#sc-save').disabled = false; }
 };
 
 // ================= CHỐT THƯỞNG BOSS RAID =================
