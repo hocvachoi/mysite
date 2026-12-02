@@ -80,7 +80,7 @@
         <select id="rw-grade"><option value="all">Tất cả</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
       </label>
     </div>
-    <div class="small">Thưởng cho <b>top 10</b> mỗi bảng Lớp (Ải, Hầm ngục 1, Hầm ngục 2), chia 4 bậc: Hạng 1, Hạng 2, Hạng 3, Hạng 4–10. Mỗi ô nhập <b>Gold</b> (mặc định 100, tối đa 5000) và <b>Crystal</b> (mặc định 3/2/1/1, tối đa 50). Đồng điểm thì cùng hạng. Chỉ tính điểm &gt; 0.</div>
+    <div class="small">Thưởng cho <b>top 10</b> mỗi bảng Lớp (Ải, Hầm ngục 1, Hầm ngục 2), chia 4 bậc: Hạng 1, Hạng 2, Hạng 3, Hạng 4–10. Mỗi ô nhập <b>Gold</b> (tối đa 5000) và <b>Crystal</b> (tối đa 50). Mặc định (Gold/Crystal) — Ải: 2000/3, 1000/2, 700/1, 500/1; Hầm ngục 1: 3000/5, 1500/3, 1000/2, 700/1; Hầm ngục 2: 4000/7, 2000/5, 1500/3, 1000/2. Đồng điểm thì cùng hạng. Chỉ tính điểm &gt; 0.</div>
     <div id="rw-grid"></div>
     <div class="row">
       <button id="rw-preview" type="button" class="alt">Xem trước</button>
@@ -292,12 +292,17 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
   head.append(el('th', 'Bảng'));
   TIERS.forEach(t => head.append(el('th', `${t.label} (Gold · Crystal)`)));
   table.append(head);
-  const WEEK_CRYSTAL = { top1: 3, top2: 2, top3: 1, top4_10: 1 };   // Crystal MẶC ĐỊNH (chỉnh tùy ý); mọi bậc top 10 đều có Crystal
+  // Thưởng MẶC ĐỊNH theo từng bảng (chỉnh tùy ý): [Gold, Crystal] cho mỗi bậc
+  const WEEK_DEFAULTS = {
+    stage:    { top1: [2000, 3], top2: [1000, 2], top3: [700, 1],  top4_10: [500, 1] },
+    dungeon1: { top1: [3000, 5], top2: [1500, 3], top3: [1000, 2], top4_10: [700, 1] },
+    dungeon2: { top1: [4000, 7], top2: [2000, 5], top3: [1500, 3], top4_10: [1000, 2] }
+  };
   SCOPES.forEach(sc => TABS.forEach(tab => {
     const tr = el('tr'); tr.append(el('td', `${sc.label} · ${tab.label}`));
     TIERS.forEach(t => {
       const td = el('td');
-      [['g', '100', '5000', '64px', 'Gold'], ['c', String(WEEK_CRYSTAL[t.id]), '50', '48px', 'Crystal']].forEach(([k, def, max, w, title]) => {
+      [['g', String(WEEK_DEFAULTS[tab.id][t.id][0]), '5000', '64px', 'Gold'], ['c', String(WEEK_DEFAULTS[tab.id][t.id][1]), '50', '48px', 'Crystal']].forEach(([k, def, max, w, title]) => {
         const input = document.createElement('input');
         input.type = 'number'; input.min = '0'; input.max = max; input.value = def; input.id = `${k}-${sc.id}-${tab.id}-${t.id}`;
         input.style.width = w; input.title = title; input.setAttribute('aria-label', `${sc.label} ${tab.label} ${t.label} ${title}`);
