@@ -294,9 +294,9 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
   table.append(head);
   // Thưởng MẶC ĐỊNH theo từng bảng (chỉnh tùy ý): [Gold, Crystal] cho mỗi bậc
   const WEEK_DEFAULTS = {
-    stage:    { top1: [2000, 3], top2: [1000, 2], top3: [700, 1],  top4_10: [500, 1] },
-    dungeon1: { top1: [3000, 5], top2: [1500, 3], top3: [1000, 2], top4_10: [700, 1] },
-    dungeon2: { top1: [4000, 7], top2: [2000, 5], top3: [1500, 3], top4_10: [1000, 2] }
+    stage:    { top1: [3000, 10], top2: [2000, 7], top3: [1000, 5],  top4_10: [700, 3] },
+    dungeon1: { top1: [1000, 5], top2: [1000, 3], top3: [1000, 2], top4_10: [700, 1] },
+    dungeon2: { top1: [1000, 7], top2: [1000, 5], top3: [1000, 3], top4_10: [700, 2] }
   };
   SCOPES.forEach(sc => TABS.forEach(tab => {
     const tr = el('tr'); tr.append(el('td', `${sc.label} · ${tab.label}`));
