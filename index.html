@@ -295,8 +295,8 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
   // Thưởng MẶC ĐỊNH theo từng bảng (chỉnh tùy ý): [Gold, Crystal] cho mỗi bậc
   const WEEK_DEFAULTS = {
     stage:    { top1: [3000, 10], top2: [2000, 7], top3: [1000, 5],  top4_10: [700, 3] },
-    dungeon1: { top1: [1000, 5], top2: [1000, 3], top3: [1000, 2], top4_10: [700, 1] },
-    dungeon2: { top1: [1000, 7], top2: [1000, 5], top3: [1000, 3], top4_10: [700, 2] }
+    dungeon1: { top1: [1000, 10], top2: [1000, 7], top3: [1000, 5], top4_10: [700, 3] },
+    dungeon2: { top1: [1000, 15], top2: [1000, 10], top3: [1000, 7], top4_10: [700, 5] }
   };
   SCOPES.forEach(sc => TABS.forEach(tab => {
     const tr = el('tr'); tr.append(el('td', `${sc.label} · ${tab.label}`));
@@ -459,8 +459,8 @@ $('#op-close').onclick = async () => {
 // Đọc raids/<khối>_<yyyymmdd> (HP Boss) và raids/<id>/players (top 10 theo Damage), tạo phiếu rewards/<UID>/vouchers/raid_<id>
 // gồm Gold / Crystals / ItemId theo bậc hạng. Quyền do firestore.rules (isAdmin) quyết định.
 const RD_DEFAULTS = {   // thưởng mặc định (chỉnh trong bảng trên trang)
-  top1: { gold: 300, crystals: 3, item: '' }, top2: { gold: 200, crystals: 2, item: '' },
-  top3: { gold: 150, crystals: 1, item: '' }, top4_10: { gold: 100, crystals: 0, item: '' }
+  top1: { gold: 3000, crystals: 15, item: '' }, top2: { gold: 2000, crystals: 10, item: '' },
+  top3: { gold: 1500, crystals: 7, item: '' }, top4_10: { gold: 1000, crystals: 7, item: '' }
 };
 let rdPlan = null;
 (function buildRaidGrid() {
